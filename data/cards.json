@@ -309,18 +309,18 @@
           ],
           "status": "verified",
           "verifiedAt": "2026-12-06",
-          "summary": "摩尔线程 MTT S4000（mp_22）全栈开源 infra：含 vLLM 36.2× 修复、W4A16/W8A16 解码、128K INT8 KV、投机解码验证、Wan2.2 INT8 DiT、无 RT 核多卡路径追踪、多进程加固 IPC 通信、KV 卸载与 VMM 休眠。",
+          "summary": "摩尔线程 MTT S4000（mp_22）全栈开源 infra（19 套原生 C++ 核）：覆盖 vLLM/投机解码、8-bit 优化器、MLA/Mamba、GRPO、Multi-LoRA、W4A16/128K KV、Wan2.2 DiT、3DGS、光追、HPC 与 IPC 通信。",
           "scope": [
             "推理加速",
             "量化算子",
-            "集合通信",
+            "训练优化",
             "融合算子",
+            "集合通信",
             "KV Cache",
             "视频 DiT",
-            "光线追踪",
-            "RL",
-            "微基准画像",
-            "诊断工具"
+            "3DGS/光追",
+            "科学计算",
+            "RL/GRPO"
           ],
           "frameworks": [
             "vLLM",
@@ -328,12 +328,12 @@
             "MCCL"
           ],
           "highlights": [
-            "真机 vLLM-MUSA：修复 block_size=16 陷阱恢复 36.2×（11.1→401.9 tok/s）；Qwen3-8B BF16 TP=4 达 1,148.3 out / 2,763.0 total tok/s（+84.3% vs TP=1）；Qwen3-1.7B TP=8 达 2,252.9 out / 5,420.9 total tok/s",
-            "自研 mp_22 量化解码与 128K INT8 KV：W4A16 (g128) 2.49×（3.76× 压缩，Cos 0.995）、W8A16 1.87×（481.6 GB/s，Cos 0.99996）；GQA-Fused 128K Paged INT8 KV 1.94× 压缩（Cos 0.999955，128K 500 步 0 NaN）",
-            "非 FP8 卡原生 INT8 Video-DiT 引擎（Wan2.2 风格）：Fused AdaLN+INT8 10.28×（Cos 1.0）、GateRes+AdaLN+INT8 11.47×（残差 0 误差）、零除法 3D DiT RoPE 68.16×，30 层 720p 单去噪步省 2.09 秒（非 GEMM 综合 30.66×）",
-            "无硬件光追核原生 mp_22 蒙特卡洛路径追踪（1080p 8 弹跳 PBR）：交错扫描线异步多卡扩展达 3×S4000 3,550.4 MRays/s（2.91× 线性扩展，64 SPP 10.44 FPS）；256 SPP 13.6 亿光线仅 380.4 ms（3,574.4 MRays/s）",
-            "多进程生产加固通信 s4000_commx：内置 8 项内存/对齐/归属/越界守卫（8/8 通过）与 MUSA 5.2 子切片偏移修复（+4096 B 实测 0 误差）；跨进程 2 卡 4.02× vs MCCL（32.3 GB/s），单进程 2/4/8 卡最高 5.46×/4.65×/3.83×",
-            "12 套 -fno-fast-math 原生 mp_22 融合核：除 DiT/量化外，含 Qwen3 V=151,936 零同步投机解码验证核（Greedy 2.31× / 拒绝采样 1.89× 逐 token 精确）、3D Vision RoPE 5.28×、SwiGLU-Bwd 4.58×、Add+RMSNorm+INT8 4.52×",
+            "真机 vLLM-MUSA：修复 block_size=16 恢复 36.2×；Qwen3-8B 单卡 FULL Graph 投机解码 N-gram 27.9→48.3 tok/s（1.73×，k=3 47.4 tok/s 逐字一致，1.7B Draft 1.30×，前缀缓存 1.69×）；TP=4 2,763 total tok/s",
+            "对标 bitsandbytes + Liger-Kernel（训练与 RL）：Fused AdamW 3.88×（677.9 GB/s）、8-bit 块量化 AdamW 2.75×/3.94× 省显存（100 步 loss_gap=0）；Qwen3 V=151,936 零物化 CE/GRPO+KL 7.89× 且 8K 额外显存 11.59→0.000 GiB",
+            "对标 FlashMLA + mamba_ssm + Punica：DeepSeek-V3 吸收版 MLA 2.01×（56.9× KV 压缩，Cos 1.0）；Mamba-2 单核 SSM 扫描 89.5×（Cos 1.0）；Multi-LoRA Punica SGMV（32–64 适配器）最高 450.59×（25.2ms→55.8µs）",
+            "自研 mp_22 量化解码、128K INT8 KV 与 Wan2.2 INT8 DiT：W4A16(g128) 2.49× / W8A16 481.6 GB/s；128K Paged INT8 KV 1.94× 压缩（500 步 0 NaN）；Wan2.2 AdaLN+INT8 10.28×、3D DiT RoPE 68.16×（单步省 2.09s）",
+            "走出纯 AI（3DGS / 路径追踪 / HPC）：零 CUDA 原生 3D 高斯泼溅 1080p 达 343.5 FPS（50K）/ 164.9 FPS（120K）/ 90.9 FPS（250K）；无 RT 核 3 卡光追 3,574 MRays/s（2.91×）；512³ 3D PDE 6.41×、131K 体 N-Body 3.09 TFLOPS",
+            "多进程生产加固通信 s4000_commx：8/8 内存/越界/对齐守卫全通过 + MUSA 5.2 子切片偏移修复（+4096 B 0 误差）；跨进程 2 卡 4.02× vs MCCL（32.3 GB/s），单进程 2/4/8 卡最高 5.46× / 4.65× / 3.83×",
             "PCIe Gen5 KV 卸载引擎 musa_kvcacheio：16K 前缀召回较 vLLM 冷预填充 TTFT 加速 65.52×（2,856.7→43.6 ms），48 层 64K 提速 21.3×（41.5 GB/s），5 卡全双工 100/100 零字节差异",
             "原生 MUSA VMM sleep_mode（16 GiB 7.41 ms 休眠释放 15.90 GiB、28.99 ms 唤醒、0 图重捕获）+ mp_22 Roofline 画像（24 MB L2 780.5 GB/s、GDDR6 699.9 GB/s、BF16 77.35 TFLOPS、PCIe DMA 100% 重叠 vs MCCL 0.5%–3.6%）"
           ],
